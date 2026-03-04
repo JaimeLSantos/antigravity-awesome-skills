@@ -1,0 +1,4 @@
+interface:
+  display_name: "Master Planner"
+  short_description: "Planejar PRD com seleção automática de skills"
+  default_prompt: "Use $00-aa-master-planner para transformar minha solicitação em PRD com skills atribuídas por etapa."

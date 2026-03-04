@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel de Análise de Skills</title>
+    <style>
+      :root {
+        --bg: #f3f7fb;
+        --panel: #ffffff;
+        --text: #11253d;
+        --muted: #5d6b7b;
+        --line: #d7e1ea;
+        --brand: #0b6f8a;
+        --brand-soft: #dff4fb;
+        --accent: #d97706;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 100% 0%, #e4fbf6 0%, transparent 30%),
+          radial-gradient(circle at 0% 100%, #ebf2ff 0%, transparent 35%),
+          var(--bg);
+      }
+      main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
+      .hero {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 10px 26px rgba(17, 37, 61, 0.05);
+      }
+      .title { margin: 0; font-size: clamp(1.35rem, 2.7vw, 2rem); }
+      .sub { margin: 8px 0 0; color: var(--muted); line-height: 1.5; }
+      .summary { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+      .summary-item {
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #f8fbff;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+      }
+      .summary strong { font-weight: 700; color: var(--brand); }
+      .controls {
+        margin: 14px 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .controls-top { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 10px; }
+      .field { display: grid; gap: 6px; }
+      .field label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+      .field input, .field select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        font-size: 0.95rem;
+        background: #fff;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .chip.active {
+        border-color: #a9dfec;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-weight: 700;
+      }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+      }
+      .card-head { display: flex; justify-content: space-between; gap: 10px; }
+      .title-wrap { display: flex; align-items: center; gap: 8px; }
+      .card h3 { margin: 0; font-size: 1rem; }
+      .badge {
+        border-radius: 999px;
+        border: 1px solid #bde5ef;
+        background: #effaff;
+        color: #0a6a81;
+        padding: 4px 9px;
+        font-size: 0.76rem;
+        white-space: nowrap;
+        height: fit-content;
+      }
+      .tip {
+        position: relative;
+        border: 1px solid #b7d8e3;
+        background: #f6fcff;
+        color: #0a6a81;
+        border-radius: 999px;
+        width: 20px;
+        height: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: help;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tip .tooltip {
+        position: absolute;
+        z-index: 20;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 130%;
+        width: 250px;
+        border: 1px solid #c8e3ea;
+        background: #fff;
+        color: #20425a;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.78rem;
+        line-height: 1.4;
+        box-shadow: 0 10px 20px rgba(13, 36, 58, 0.12);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+      .tip:hover .tooltip, .tip:focus-visible .tooltip { opacity: 1; }
+      .card p { margin: 0; color: var(--muted); line-height: 1.45; font-size: 0.95rem; }
+      .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; }
+      .stars { color: var(--accent); font-weight: 700; }
+      .trigger {
+        display: inline-block;
+        background: #f2fbff;
+        border: 1px solid #c7e8f1;
+        color: #0a6a81;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        width: fit-content;
+      }
+      .empty { color: var(--muted); text-align: center; padding: 20px; }
+      @media (max-width: 900px) { .controls-top { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <h1 class="title">Painel de Análise de Skills</h1>
+        <p class="sub">
+          Resumos em pt-BR, categorização por tipo de uso, relevância em estrelas (0-5) e acionamento por trigger.
+          Na IDE, use <strong>$nome-da-skill</strong>.
+        </p>
+        <div class="summary">
+          <div class="summary-item">Skills exibidas: <strong id="count">0</strong></div>
+          <div class="summary-item">Média de relevância: <strong id="avg">0.0</strong></div>
+          <div class="summary-item">Categoria ativa: <strong id="active-category">Todas</strong></div>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="controls-top">
+          <div class="field">
+            <label for="search">Buscar skill</label>
+            <input id="search" type="search" placeholder="Nome ou descrição" />
+          </div>
+          <div class="field">
+            <label for="min-score">Nota mínima</label>
+            <select id="min-score">
+              <option value="0">0.0+</option>
+              <option value="3">3.0+</option>
+              <option value="3.5">3.5+</option>
+              <option value="4">4.0+</option>
+              <option value="4.5">4.5+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort">Ordenar por</label>
+            <select id="sort">
+              <option value="relevance-desc">Relevância (maior primeiro)</option>
+              <option value="relevance-asc">Relevância (menor primeiro)</option>
+              <option value="name-asc">Nome (A-Z)</option>
+              <option value="name-desc">Nome (Z-A)</option>
+            </select>
+          </div>
+        </div>
+        <div id="chips" class="chips"></div>
+      </section>
+
+      <section id="grid" class="grid"></section>
+      <div id="empty" class="empty" hidden>Nenhuma skill encontrada para o filtro.</div>
+    </main>
+
+    <script src="./skills-data.js"></script>
+    <script>
+      const grid = document.getElementById("grid");
+      const empty = document.getElementById("empty");
+      const count = document.getElementById("count");
+      const avg = document.getElementById("avg");
+      const activeCategoryLabel = document.getElementById("active-category");
+      const searchInput = document.getElementById("search");
+      const minScoreInput = document.getElementById("min-score");
+      const sortInput = document.getElementById("sort");
+      const chips = document.getElementById("chips");
+
+      let allSkills = [];
+      let activeCategory = "Todas";
+
+      function render(skills) {
+        grid.innerHTML = "";
+        count.textContent = String(skills.length);
+        const mean = skills.length
+          ? skills.reduce((acc, s) => acc + (s.relevanceScore || 0), 0) / skills.length
+          : 0;
+        avg.textContent = mean.toFixed(1);
+        activeCategoryLabel.textContent = activeCategory;
+        empty.hidden = skills.length > 0;
+
+        const fragment = document.createDocumentFragment();
+        skills.forEach((skill) => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-head">
+              <div class="title-wrap">
+                <h3>${skill.name}</h3>
+                <button type="button" class="tip" aria-label="Como usar esta skill na IDE">
+                  ?
+                  <span class="tooltip">Na IDE, use <strong>${skill.trigger}</strong> no prompt e descreva sua tarefa. Exemplo: <strong>${skill.trigger}</strong> criar plano de execução.</span>
+                </button>
+              </div>
+              <span class="badge">${skill.category || "Outros"}</span>
+            </div>
+            <p>${skill.summaryPtBr || skill.description}</p>
+            <div class="meta">
+              <span class="stars">${skill.relevanceStars || "☆☆☆☆☆"} (${(skill.relevanceScore || 0).toFixed(1)})</span>
+              <span>${skill.relevanceMethod || ""}</span>
+            </div>
+            <span class="trigger">${skill.trigger}</span>
+          `;
+          fragment.appendChild(card);
+        });
+        grid.appendChild(fragment);
+      }
+
+      function buildCategoryChips(skills) {
+        const categories = ["Todas", ...new Set(skills.map((s) => s.category || "Outros"))];
+        chips.innerHTML = "";
+        categories.forEach((category) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `chip${category === activeCategory ? " active" : ""}`;
+          button.textContent = category;
+          button.addEventListener("click", () => {
+            activeCategory = category;
+            document.querySelectorAll(".chip").forEach((chip) => chip.classList.remove("active"));
+            button.classList.add("active");
+            applyFilters();
+          });
+          chips.appendChild(button);
+        });
+      }
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const minScore = Number(minScoreInput.value || 0);
+        const sort = sortInput.value;
+
+        let filtered = allSkills.filter((s) => {
+          const textMatch =
+            !q ||
+            s.name.toLowerCase().includes(q) ||
+            (s.summaryPtBr || "").toLowerCase().includes(q) ||
+            (s.description || "").toLowerCase().includes(q);
+          const categoryMatch =
+            activeCategory === "Todas" || (s.category || "Outros") === activeCategory;
+          const scoreMatch = (s.relevanceScore || 0) >= minScore;
+          return textMatch && categoryMatch && scoreMatch;
+        });
+
+        if (sort === "relevance-desc") filtered.sort((a, b) => (b.relevanceScore || 0) - (a.relevanceScore || 0));
+        else if (sort === "relevance-asc") filtered.sort((a, b) => (a.relevanceScore || 0) - (b.relevanceScore || 0));
+        else if (sort === "name-desc") filtered.sort((a, b) => b.name.localeCompare(a.name));
+        else filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+        render(filtered);
+      }
+
+      searchInput.addEventListener("input", applyFilters);
+      minScoreInput.addEventListener("change", applyFilters);
+      sortInput.addEventListener("change", applyFilters);
+
+      if (Array.isArray(window.SKILLS)) {
+        allSkills = window.SKILLS;
+        buildCategoryChips(allSkills);
+        applyFilters();
+      } else {
+        count.textContent = "Erro";
+        avg.textContent = "Erro";
+        activeCategoryLabel.textContent = "Erro";
+      }
+    </script>
+  </body>
+</html>
